@@ -149,3 +149,60 @@ URL-construction value — out of scope to change without confirming a
 matching inbox exists on the new domain first.
 
 ---
+
+## 2026-12-28 — Catch-up run after an extended gap (be honest about this)
+
+No weekly entries were written between 2026-09-30 and today. The
+scheduled Monday trigger fired every week in between (Oct 5 through
+Dec 21 — roughly a dozen firings), but the session handling it got
+stuck on environment/tooling churn each time — MCP servers
+connecting and disconnecting, tool renames, a worker restart, a full
+cloud container replacement — and never actually completed Steps 1-4
+for most of those firings. Rather than backfill a dozen entries with
+invented-sounding findings for weeks where no real analysis happened,
+this entry covers one real catch-up pass done now, and says plainly
+what wasn't done.
+
+**What this session will NOT claim:** there is no rank-tracking or
+traffic data for the Oct-Dec period. Any claim of a "trend" over that
+window would be fabricated. If you need to know how the site actually
+performed those three months, Google Search Console's own historical
+data is the honest source, not this log.
+
+**What was actually checked just now, directly against the repo:**
+1. Repo integrity after the container change — confirmed intact,
+   nothing lost (everything here was already pushed to `origin`).
+2. `npm install` + full `npm run build` + `npm run lint` — clean.
+   89 routes still prerender correctly, sitemap.xml still has 89
+   URLs, no lint errors.
+3. Domain consistency — re-verified only the known, already-flagged
+   `email` field in `business.ts` still references the old domain;
+   nothing else does.
+4. Blog interlinking (`relatedPostSlugs`) — re-checked all 13 posts,
+   zero orphans. Still resolved from the earlier fix.
+5. Semrush — not tested this round. Given how unstable tool
+   availability was throughout this gap, a single pass/fail result
+   right now wouldn't be trustworthy evidence either way. Next
+   scheduled run should check it fresh.
+
+**New finding this run (flagged, not auto-fixed):** `npm install`
+surfaced 7 dependency vulnerabilities (3 moderate, 3 high, 1
+critical) via `npm audit` that weren't flagged before — most
+relevant: `react-router`/`react-router-dom` (a real production
+runtime dependency, not just a build tool) has several high-severity
+advisories including XSS, open-redirect, and CSRF-bypass issues.
+`vite`'s critical advisory is dev-server-only (not something exposed
+on the deployed static site), and `postcss-selector-parser`,
+`source-map-js`, `semver`, `nanoid` are build-tooling only. This is a
+dependency upgrade, not a content/meta/schema fix — outside this
+routine's auto-commit scope (regression risk, possible breaking
+changes in a major-version bump) and worth a deliberate look rather
+than a reflexive `npm audit fix` buried in a weekly SEO pass.
+
+**Bottom line:** No code or SEO regressions found — the site is still
+in the state the Sept 30 entry left it. The real news this entry
+carries is that this automation had a multi-week reliability gap, and
+a new security-relevant finding (react-router vulnerabilities) that
+needs a human decision, not an auto-fix.
+
+---
